@@ -34,8 +34,7 @@ void InitializingState::onEnter(RVCController& ctx) {
 void InitializingState::onExit(RVCController& /*ctx*/) {
 }
 
-void InitializingState::handleObstacle(RVCController& /*ctx*/, bool /*front*/, bool /*left*/,
-                                       bool /*right*/) {
+void InitializingState::handleObstacle(RVCController& /*ctx*/, bool /*front*/, bool /*left*/) {
 }
 
 void InitializingState::handleDust(RVCController& /*ctx*/, bool /*detected*/) {

@@ -37,13 +37,13 @@ void MovementManager::stop() {
     }
 }
 
-void MovementManager::executeAvoidance(bool front, bool left, bool right) {
-    Direction nextDir = strategy_.decideDirection(front, left, right);
+void MovementManager::executeAvoidance(bool front, bool left) {
+    Direction nextDir = strategy_.decideDirection(front, left);
     turn(nextDir);
 }
 
-bool MovementManager::needsReverse(bool front, bool left, bool right) const {
-    return strategy_.needsReverse(front, left, right);
+bool MovementManager::needsReverse(bool front, bool left) const {
+    return strategy_.needsReverse(front, left);
 }
 
 } // namespace rvc

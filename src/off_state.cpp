@@ -10,7 +10,7 @@ void OffState::onEnter(RVCController& ctx) {
 void OffState::onExit(RVCController& ctx) {
 }
 
-void OffState::handleObstacle(RVCController& ctx, bool front, bool left, bool right) {
+void OffState::handleObstacle(RVCController& /*ctx*/, bool /*front*/, bool /*left*/) {
 }
 
 void OffState::handleDust(RVCController& ctx, bool detected) {

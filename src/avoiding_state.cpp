@@ -7,8 +7,7 @@
 
 namespace rvc {
 
-AvoidingState::AvoidingState(bool front, bool left, bool right)
-    : front_{front}, left_{left}, right_{right} {
+AvoidingState::AvoidingState(bool front, bool left) : front_{front}, left_{left} {
 }
 
 void AvoidingState::onEnter(RVCController& ctx) {
@@ -16,28 +15,34 @@ void AvoidingState::onEnter(RVCController& ctx) {
     if (mm == nullptr) {
         return;
     }
-
-    bool front = front_;
-    bool left = left_;
-    bool right = right_;
-
-    if (mm->needsReverse(front, left, right)) {
-        IObstacleSensor* sensor = ctx.getObstacleSensor();
-        if (sensor == nullptr) {
-            return;
-        }
-        do {
-            mm->moveBackward();
-            left = sensor->isLeftDetected();
-            right = sensor->isRightDetected();
-        } while (left && right);
-
-        front = sensor->isFrontDetected();
-        left = sensor->isLeftDetected();
-        right = sensor->isRightDetected();
+    IObstacleSensor* sensor = ctx.getObstacleSensor();
+    if (sensor == nullptr) {
+        return;
     }
 
-    mm->executeAvoidance(front, left, right);
+    mm->executeAvoidance(front_, left_);
+
+    bool currentFront = sensor->isFrontDetected();
+
+    if (currentFront) {
+        mm->turn(Direction::LEFT);
+        mm->moveBackward();
+
+        while (true) {
+            const bool currentLeft = sensor->isLeftDetected();
+            if (!currentLeft) {
+                mm->turn(Direction::LEFT);
+                break;
+            }
+            mm->turn(Direction::RIGHT);
+            currentFront = sensor->isFrontDetected();
+            if (currentFront) {
+                mm->turn(Direction::LEFT);
+            } else {
+                break;
+            }
+        }
+    }
 
     ctx.enterCleaning();
 }
@@ -45,8 +50,7 @@ void AvoidingState::onEnter(RVCController& ctx) {
 void AvoidingState::onExit(RVCController& /*ctx*/) {
 }
 
-void AvoidingState::handleObstacle(RVCController& /*ctx*/, bool /*front*/, bool /*left*/,
-                                   bool /*right*/) {
+void AvoidingState::handleObstacle(RVCController& /*ctx*/, bool /*front*/, bool /*left*/) {
 }
 
 void AvoidingState::handleDust(RVCController& ctx, bool detected) {

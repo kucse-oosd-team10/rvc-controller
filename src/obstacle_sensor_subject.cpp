@@ -24,19 +24,17 @@ void ObstacleSensorSubject::notify() {
     auto obsSnapshot = observers_;
 
     for (auto* obs : obsSnapshot) {
-        obs->onObstacleDetected(front_, left_, right_);
+        obs->onObstacleDetected(front_, left_);
     }
 }
 
 void ObstacleSensorSubject::poll() {
     const bool newFront = sensor_.isFrontDetected();
     const bool newLeft = sensor_.isLeftDetected();
-    const bool newRight = sensor_.isRightDetected();
 
-    if (newFront != front_ || newLeft != left_ || newRight != right_) {
+    if (newFront != front_ || newLeft != left_) {
         front_ = newFront;
         left_ = newLeft;
-        right_ = newRight;
         notify();
     }
 }
@@ -44,7 +42,6 @@ void ObstacleSensorSubject::poll() {
 void ObstacleSensorSubject::onInterrupt() {
     front_ = sensor_.isFrontDetected();
     left_ = sensor_.isLeftDetected();
-    right_ = sensor_.isRightDetected();
     notify();
 }
 

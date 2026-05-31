@@ -25,8 +25,7 @@ void ErrorState::onEnter(RVCController& ctx) {
 void ErrorState::onExit(RVCController& /*ctx*/) {
 }
 
-void ErrorState::handleObstacle(RVCController& /*ctx*/, bool /*front*/, bool /*left*/,
-                                bool /*right*/) {
+void ErrorState::handleObstacle(RVCController& /*ctx*/, bool /*front*/, bool /*left*/) {
 }
 
 void ErrorState::handleDust(RVCController& /*ctx*/, bool /*detected*/) {

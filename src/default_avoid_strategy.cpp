@@ -1,11 +1,7 @@
 #include "rvc/default_avoid_strategy.hpp"
 
 namespace rvc {
-Direction DefaultAvoidStrategy::decideDirection(bool front, bool left, bool right) {
-    if (front && left && right) {
-        return Direction::BACKWARD;
-    }
-
+Direction DefaultAvoidStrategy::decideDirection(bool front, bool left) {
     if (front && left) {
         return Direction::RIGHT;
     }
@@ -16,7 +12,7 @@ Direction DefaultAvoidStrategy::decideDirection(bool front, bool left, bool righ
     return Direction::FORWARD;
 }
 
-bool DefaultAvoidStrategy::needsReverse(bool front, bool left, bool right) {
-    return (front && left && right);
+bool DefaultAvoidStrategy::needsReverse(bool /*front*/, bool /*left*/) {
+    return false;
 }
 } // namespace rvc

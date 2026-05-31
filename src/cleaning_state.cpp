@@ -21,7 +21,7 @@ void CleaningState::onEnter(RVCController& ctx) {
 void CleaningState::onExit(RVCController& /*ctx*/) {
 }
 
-void CleaningState::handleObstacle(RVCController& ctx, bool front, bool left, bool right) {
+void CleaningState::handleObstacle(RVCController& ctx, bool front, bool left) {
     CleaningManager* cleaningMgr = ctx.getCleaningManager();
     if (cleaningMgr != nullptr) {
         cleaningMgr->stopCleaning();
@@ -32,7 +32,7 @@ void CleaningState::handleObstacle(RVCController& ctx, bool front, bool left, bo
         movementMgr->stop();
     }
 
-    ctx.enterAvoiding(front, left, right);
+    ctx.enterAvoiding(front, left);
 }
 
 void CleaningState::handleDust(RVCController& ctx, bool detected) {

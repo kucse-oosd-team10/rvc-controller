@@ -51,9 +51,9 @@ void RVCController::tick() {
     cleaningMgr_->update();
 }
 
-void RVCController::onObstacleDetected(bool front, bool left, bool right) {
+void RVCController::onObstacleDetected(bool front, bool left) {
     if (currentState_ != nullptr) {
-        currentState_->handleObstacle(*this, front, left, right);
+        currentState_->handleObstacle(*this, front, left);
     }
 }
 
@@ -93,8 +93,8 @@ void RVCController::enterError() {
     setState(&errorState_);
 }
 
-void RVCController::enterAvoiding(bool front, bool left, bool right) {
-    currentAvoiding_ = std::make_unique<AvoidingState>(front, left, right);
+void RVCController::enterAvoiding(bool front, bool left) {
+    currentAvoiding_ = std::make_unique<AvoidingState>(front, left);
     setState(currentAvoiding_.get());
 }
 
