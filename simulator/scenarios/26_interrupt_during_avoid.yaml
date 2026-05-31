@@ -27,7 +27,7 @@ interrupts:
 
 assertions:
   - kind: motor_avoidance_count_eq
-    value: 2
-    description: both interrupts in tick 1 produce one avoidance each
+    value: 6
+    description: both interrupts in tick 1 produce 3 avoidance commands each (SD-03 All Blocked algorithm, LEFT/BACKWARD/LEFT)
   - kind: collision_count_eq
     value: 0

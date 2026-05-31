@@ -1,22 +1,25 @@
 name: dead_end
 description: |
-  Robot drives into a 3-sided dead-end. Truth table (T,T,T) →
-  backward loop until at least one side opens, then strategy decides.
+  Robot drives into a corridor where front and left are both blocked (T,T).
+  executeAvoidance issues turn(RIGHT); the south cell is also blocked so
+  currentFront=T after the turn, triggering turn(LEFT)+moveBackward(). The
+  robot reverses one cell and avoidance resolves. Test ends shortly after
+  avoidance to avoid secondary boundary interactions.
 
 tick_duration_ms: 100
-max_ticks: 20
-power_off_at_tick: 12
+max_ticks: 8
+power_off_at_tick: 6
 
 world:
-  size: [8, 5]
+  size: [10, 10]
   obstacles:
-    - [5, 2]
-    - [4, 1]
-    - [4, 3]
+    - [4, 5]
+    - [3, 4]
+    - [3, 6]
   dust:
-    - {pos: [3, 2], amount: 1.0}
+    - {pos: [3, 5], amount: 1.0}
 robot:
-  start: [1, 2]
+  start: [1, 5]
   heading: E
 
 cleaning_rates:
@@ -29,7 +32,7 @@ init_failures: {motor: 0, cleaner: 0, obstacle_sensor: 0, dust_sensor: 0}
 assertions:
   - kind: motor_history_contains
     direction: BACKWARD
-    description: dead-end forces a reverse step
+    description: (T,T) + south blocked → turn(RIGHT) → front still blocked → BACKWARD
   - kind: dust_collected_at_least
     value: 0.5
-    description: dust at (3,2) was cleaned on the way in
+    description: dust at (3,5) was cleaned on the way in

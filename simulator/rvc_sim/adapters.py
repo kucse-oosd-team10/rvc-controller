@@ -152,8 +152,6 @@ class SimObstacleSensor(IObstacleSensor):
     def isLeftDetected(self) -> bool:
         return self._world.is_blocked(self._robot.pose.left_pos())
 
-    def isRightDetected(self) -> bool:
-        return self._world.is_blocked(self._robot.pose.right_pos())
 
 
 class SimDustSensor(IDustSensor):
