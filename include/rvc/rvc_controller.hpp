@@ -37,7 +37,7 @@ public:
     void powerOff();
     void tick();
 
-    void onObstacleDetected(bool front, bool left, bool right) override;
+    void onObstacleDetected(bool front, bool left) override;
     void onDustDetected(bool detected) override;
 
     void setState(IRVCState* state);
@@ -59,7 +59,7 @@ private:
     void enterInitializing();
     void enterCleaning();
     void enterError();
-    void enterAvoiding(bool front, bool left, bool right);
+    void enterAvoiding(bool front, bool left);
 
     IObstacleSensor* obstacleSensor_;
     IDustSensor* dustSensor_;

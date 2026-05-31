@@ -7,7 +7,7 @@ namespace rvc {
 
 class DefaultAvoidStrategy : public IAvoidStrategy {
 public:
-    Direction decideDirection(bool front, bool left, bool right) override;
-    bool needsReverse(bool front, bool left, bool right) override;
+    Direction decideDirection(bool front, bool left) override;
+    bool needsReverse(bool front, bool left) override;
 };
 } // namespace rvc

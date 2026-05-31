@@ -29,7 +29,6 @@ private:
     std::vector<ISensorObserver*> observers_;
     bool front_{false};
     bool left_{false};
-    bool right_{false};
 };
 
 } // namespace rvc

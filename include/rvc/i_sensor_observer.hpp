@@ -12,7 +12,7 @@ public:
     ISensorObserver(ISensorObserver&&) = delete;
     ISensorObserver& operator=(ISensorObserver&&) = delete;
 
-    virtual void onObstacleDetected(bool front, bool left, bool right) = 0;
+    virtual void onObstacleDetected(bool front, bool left) = 0;
     virtual void onDustDetected(bool detected) = 0;
 };
 

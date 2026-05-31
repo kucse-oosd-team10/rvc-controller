@@ -14,8 +14,8 @@ public:
     IAvoidStrategy(IAvoidStrategy&&) = delete;
     IAvoidStrategy& operator=(IAvoidStrategy&&) = delete;
 
-    virtual Direction decideDirection(bool front, bool left, bool right) = 0;
-    virtual bool needsReverse(bool front, bool left, bool right) = 0;
+    virtual Direction decideDirection(bool front, bool left) = 0;
+    virtual bool needsReverse(bool front, bool left) = 0;
 };
 
 } // namespace rvc

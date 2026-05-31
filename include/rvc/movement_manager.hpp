@@ -20,8 +20,8 @@ public:
     void moveBackward();
     void turn(Direction direction);
     void stop();
-    void executeAvoidance(bool front, bool left, bool right);
-    bool needsReverse(bool front, bool left, bool right) const;
+    void executeAvoidance(bool front, bool left);
+    bool needsReverse(bool front, bool left) const;
 
 private:
     IMotor& motor_;

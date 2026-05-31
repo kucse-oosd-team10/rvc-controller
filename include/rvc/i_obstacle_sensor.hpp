@@ -17,6 +17,5 @@ public:
     virtual bool initialize() = 0;
     virtual bool isFrontDetected() = 0;
     virtual bool isLeftDetected() = 0;
-    virtual bool isRightDetected() = 0;
 };
 } // namespace rvc

@@ -6,7 +6,7 @@ namespace rvc {
 
 class AvoidingState : public IRVCState {
 public:
-    AvoidingState(bool front, bool left, bool right);
+    AvoidingState(bool front, bool left);
     ~AvoidingState() override = default;
 
     AvoidingState(const AvoidingState&) = delete;
@@ -16,14 +16,13 @@ public:
 
     void onEnter(RVCController& ctx) override;
     void onExit(RVCController& ctx) override;
-    void handleObstacle(RVCController& ctx, bool front, bool left, bool right) override;
+    void handleObstacle(RVCController& ctx, bool front, bool left) override;
     void handleDust(RVCController& ctx, bool detected) override;
     void handlePowerOff(RVCController& ctx) override;
 
 private:
     bool front_;
     bool left_;
-    bool right_;
 };
 
 } // namespace rvc

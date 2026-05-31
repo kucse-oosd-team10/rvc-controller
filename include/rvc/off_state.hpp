@@ -16,7 +16,7 @@ public:
     void onEnter(RVCController& ctx) override;
     void onExit(RVCController& ctx) override;
 
-    void handleObstacle(RVCController& ctx, bool front, bool left, bool right) override;
+    void handleObstacle(RVCController& ctx, bool front, bool left) override;
     void handleDust(RVCController& ctx, bool detected) override;
     void handlePowerOff(RVCController& ctx) override;
 };
