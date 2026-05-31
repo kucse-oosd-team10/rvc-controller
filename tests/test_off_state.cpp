@@ -52,10 +52,6 @@ public:
     bool isLeftDetected() override {
         return false;
     }
-
-    bool isRightDetected() override {
-        return false;
-    }
 };
 
 class FakeDustSensor : public IDustSensor {
@@ -71,11 +67,11 @@ public:
 
 class FakeAvoidStrategy : public IAvoidStrategy {
 public:
-    Direction decideDirection(bool /*front*/, bool /*left*/, bool /*right*/) override {
+    Direction decideDirection(bool /*front*/, bool /*left*/) override {
         return Direction::FORWARD;
     }
 
-    bool needsReverse(bool /*front*/, bool /*left*/, bool /*right*/) override {
+    bool needsReverse(bool /*front*/, bool /*left*/) override {
         return false;
     }
 };
@@ -129,7 +125,7 @@ TEST_F(OffStateTest, HandleObstacleDoesNotTransition) {
     SpyOffState spyState;
     controller.setState(&spyState);
 
-    spyState.handleObstacle(controller, true, true, true);
+    spyState.handleObstacle(controller, true, true);
     EXPECT_FALSE(spyState.onExitCalled);
 }
 

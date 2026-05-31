@@ -4,50 +4,27 @@
 
 using namespace rvc;
 
-TEST(AvoidStrategyTest, Allblock) {
-    DefaultAvoidStrategy strategy;
-    EXPECT_EQ(strategy.decideDirection(true, true, true), Direction::BACKWARD);
-    EXPECT_TRUE(strategy.needsReverse(true, true, true));
-}
-
-TEST(AvoidStrategyTest, FrontAndLeftBlock) {
-    DefaultAvoidStrategy strategy;
-    EXPECT_EQ(strategy.decideDirection(true, true, false), Direction::RIGHT);
-    EXPECT_FALSE(strategy.needsReverse(true, true, false));
-}
-
-TEST(AvoidStrategyTest, FrontAndRightBlock) {
-    DefaultAvoidStrategy strategy;
-    EXPECT_EQ(strategy.decideDirection(true, false, true), Direction::LEFT);
-    EXPECT_FALSE(strategy.needsReverse(true, false, true));
-}
-
-TEST(AvoidStrategyTest, FrontBlock) {
-    DefaultAvoidStrategy strategy;
-    EXPECT_EQ(strategy.decideDirection(true, false, false), Direction::LEFT);
-    EXPECT_FALSE(strategy.needsReverse(true, false, false));
-}
-
 TEST(AvoidStrategyTest, NoObstacle) {
     DefaultAvoidStrategy strategy;
-    EXPECT_EQ(strategy.decideDirection(false, false, false), Direction::FORWARD);
-    EXPECT_FALSE(strategy.needsReverse(false, false, false));
+    EXPECT_EQ(strategy.decideDirection(false, false), Direction::FORWARD);
+    EXPECT_FALSE(strategy.needsReverse(false, false));
 }
 
-TEST(AvoidStrategyTest, OnlyLeftSideObstacle) {
+TEST(AvoidStrategyTest, FrontOnlyReturnsLeft) {
     DefaultAvoidStrategy strategy;
-    EXPECT_EQ(strategy.decideDirection(false, true, false), Direction::FORWARD);
-    EXPECT_FALSE(strategy.needsReverse(false, true, false));
+    EXPECT_EQ(strategy.decideDirection(true, false), Direction::LEFT);
+    EXPECT_FALSE(strategy.needsReverse(true, false));
 }
 
-TEST(AvoidStrategyTest, OnlyRightSideObstacle) {
+TEST(AvoidStrategyTest, FrontAndLeftBlockReturnsRight) {
     DefaultAvoidStrategy strategy;
-    EXPECT_EQ(strategy.decideDirection(false, false, true), Direction::FORWARD);
-    EXPECT_FALSE(strategy.needsReverse(false, false, true));
+    EXPECT_EQ(strategy.decideDirection(true, true), Direction::RIGHT);
+    EXPECT_FALSE(strategy.needsReverse(true, true));
 }
 
-TEST(AvoidStrategyTest, OnlySideObstacle) {
+// R10 regression: (F,T) must fall through to FORWARD, not LEFT
+TEST(AvoidStrategyTest, LeftOnlyReturnsForward) {
     DefaultAvoidStrategy strategy;
-    EXPECT_EQ(strategy.decideDirection(false, true, true), Direction::FORWARD);
-    EXPECT_FALSE(strategy.needsReverse(false, true, true));
+    EXPECT_EQ(strategy.decideDirection(false, true), Direction::FORWARD);
+    EXPECT_FALSE(strategy.needsReverse(false, true));
 }

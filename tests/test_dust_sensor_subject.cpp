@@ -21,7 +21,7 @@ public:
 
 class MockSensorObserver : public rvc::ISensorObserver {
 public:
-    void onObstacleDetected(bool, bool, bool) override {
+    void onObstacleDetected(bool, bool) override {
     }
 
     void onDustDetected(bool detected) override {

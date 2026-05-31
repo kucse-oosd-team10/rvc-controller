@@ -44,10 +44,6 @@ public:
         return false;
     }
 
-    bool isRightDetected() override {
-        return false;
-    }
-
     int initCallCount{0};
     bool defaultInitResult{true};
     std::vector<bool> initResults;
@@ -98,11 +94,11 @@ public:
 
 class FakeAvoidStrategy : public rvc::IAvoidStrategy {
 public:
-    rvc::Direction decideDirection(bool /*front*/, bool /*left*/, bool /*right*/) override {
+    rvc::Direction decideDirection(bool /*front*/, bool /*left*/) override {
         return rvc::Direction::FORWARD;
     }
 
-    bool needsReverse(bool /*front*/, bool /*left*/, bool /*right*/) override {
+    bool needsReverse(bool /*front*/, bool /*left*/) override {
         return false;
     }
 };
@@ -209,7 +205,7 @@ TEST_F(InitializingStateTest, RetriesExactlyMaxRetryTimes) {
 // handleObstacle은 no-op이어야 한다
 TEST_F(InitializingStateTest, HandleObstacleIsNoop) {
     auto state = makeState();
-    EXPECT_NO_THROW(state->handleObstacle(controller, true, true, true));
+    EXPECT_NO_THROW(state->handleObstacle(controller, true, true));
 }
 
 // handleDust는 no-op이어야 한다

@@ -54,10 +54,6 @@ public:
     bool isLeftDetected() override {
         return false;
     }
-
-    bool isRightDetected() override {
-        return false;
-    }
 };
 
 class StubDustSensor : public rvc::IDustSensor {
@@ -73,22 +69,21 @@ public:
 
 class StubAvoidStrategy : public rvc::IAvoidStrategy {
 public:
-    rvc::Direction decideDirection(bool /*f*/, bool /*l*/, bool /*r*/) override {
+    rvc::Direction decideDirection(bool /*f*/, bool /*l*/) override {
         return rvc::Direction::FORWARD;
     }
 
-    bool needsReverse(bool /*f*/, bool /*l*/, bool /*r*/) override {
+    bool needsReverse(bool /*f*/, bool /*l*/) override {
         return false;
     }
 };
 
 class TestObserver : public rvc::ISensorObserver {
 public:
-    void onObstacleDetected(bool front, bool left, bool right) override {
+    void onObstacleDetected(bool front, bool left) override {
         ++obstacleCount;
         lastFront = front;
         lastLeft = left;
-        lastRight = right;
     }
 
     void onDustDetected(bool detected) override {
@@ -100,7 +95,6 @@ public:
     int dustCount{0};
     bool lastFront{false};
     bool lastLeft{false};
-    bool lastRight{false};
     bool lastDust{false};
 };
 
@@ -116,7 +110,7 @@ public:
 
     void notify() override {
         for (auto* o : observers_) {
-            o->onObstacleDetected(true, false, true);
+            o->onObstacleDetected(true, false);
         }
     }
 
@@ -140,8 +134,7 @@ public:
         ++exitCount;
     }
 
-    void handleObstacle(rvc::RVCController& /*ctx*/, bool /*front*/, bool /*left*/,
-                        bool /*right*/) override {
+    void handleObstacle(rvc::RVCController& /*ctx*/, bool /*front*/, bool /*left*/) override {
         ++obstacleCount;
     }
 
@@ -162,10 +155,7 @@ public:
 
 class LeftPriorityStrategy : public rvc::IAvoidStrategy {
 public:
-    rvc::Direction decideDirection(bool front, bool left, bool right) override {
-        if (front && left && right) {
-            return rvc::Direction::BACKWARD;
-        }
+    rvc::Direction decideDirection(bool front, bool left) override {
         if (front && left) {
             return rvc::Direction::RIGHT;
         }
@@ -175,8 +165,8 @@ public:
         return rvc::Direction::FORWARD;
     }
 
-    bool needsReverse(bool front, bool left, bool right) override {
-        return front && left && right;
+    bool needsReverse(bool /*front*/, bool /*left*/) override {
+        return false;
     }
 };
 
@@ -191,7 +181,6 @@ TEST(SensorSubjectTest, AttachThenNotifyDeliversToObserver) {
     EXPECT_EQ(obs.obstacleCount, 1);
     EXPECT_TRUE(obs.lastFront);
     EXPECT_FALSE(obs.lastLeft);
-    EXPECT_TRUE(obs.lastRight);
 }
 
 // 여러 observer 등록 시 모두 알림을 수신하는지 확인
@@ -322,7 +311,7 @@ TEST_F(IRVCStateTest, OnExitIncrementsCounter) {
 // handleObstacle 호출 시 obstacleCount가 증가하는지 확인
 TEST_F(IRVCStateTest, HandleObstacleIncrementsCounter) {
     TestState state;
-    state.handleObstacle(ctx, true, false, false);
+    state.handleObstacle(ctx, true, false);
     EXPECT_EQ(state.obstacleCount, 1);
 }
 
@@ -359,43 +348,34 @@ TEST_F(IRVCStateTest, VirtualDestructorViaUniquePtr) {
 // 장애물 조합별 회피 방향이 우선순위 전략에 맞게 결정되는지 확인
 TEST(IAvoidStrategyTest, LeftPriorityDecisions) {
     LeftPriorityStrategy s;
-    EXPECT_EQ(s.decideDirection(false, false, false), rvc::Direction::FORWARD);
-    EXPECT_EQ(s.decideDirection(true, false, false), rvc::Direction::LEFT);
-    EXPECT_EQ(s.decideDirection(true, true, false), rvc::Direction::RIGHT);
-    EXPECT_EQ(s.decideDirection(true, true, true), rvc::Direction::BACKWARD);
-}
-
-// 전방+우측 장애물 시 좌회전(LEFT)이 선택되는지 확인
-TEST(IAvoidStrategyTest, FrontAndRightBlockedChoosesLeft) {
-    LeftPriorityStrategy s;
-    EXPECT_EQ(s.decideDirection(true, false, true), rvc::Direction::LEFT);
+    EXPECT_EQ(s.decideDirection(false, false), rvc::Direction::FORWARD);
+    EXPECT_EQ(s.decideDirection(true, false), rvc::Direction::LEFT);
+    EXPECT_EQ(s.decideDirection(true, true), rvc::Direction::RIGHT);
 }
 
 // 장애물 없을 때 needsReverse가 false인지 확인
 TEST(IAvoidStrategyTest, NeedsReverseReturnsFalseWhenClear) {
     LeftPriorityStrategy s;
-    EXPECT_FALSE(s.needsReverse(false, false, false));
+    EXPECT_FALSE(s.needsReverse(false, false));
 }
 
 // 전방만 막혔을 때 needsReverse가 false인지 확인
 TEST(IAvoidStrategyTest, NeedsReverseReturnsFalseWhenOnlyFront) {
     LeftPriorityStrategy s;
-    EXPECT_FALSE(s.needsReverse(true, false, false));
+    EXPECT_FALSE(s.needsReverse(true, false));
 }
 
-// 세 방향 모두 막혔을 때만 needsReverse가 true인지 확인
-TEST(IAvoidStrategyTest, NeedsReverseOnlyWhenAllBlocked) {
+// 전방+좌측이 막혔을 때도 needsReverse가 false인지 확인 (SD-03 All Blocked: needsReverse 미호출)
+TEST(IAvoidStrategyTest, NeedsReverseAlwaysFalse) {
     LeftPriorityStrategy s;
-    EXPECT_FALSE(s.needsReverse(true, true, false));
-    EXPECT_FALSE(s.needsReverse(true, false, true));
-    EXPECT_TRUE(s.needsReverse(true, true, true));
+    EXPECT_FALSE(s.needsReverse(true, true));
 }
 
 // 인터페이스 포인터를 통해 다형성 디스패치가 올바르게 동작하는지 확인
 TEST(IAvoidStrategyTest, PolymorphicDispatch) {
     LeftPriorityStrategy s;
     rvc::IAvoidStrategy* base = &s;
-    EXPECT_EQ(base->decideDirection(true, false, false), rvc::Direction::LEFT);
+    EXPECT_EQ(base->decideDirection(true, false), rvc::Direction::LEFT);
 }
 
 // IAvoidStrategy 가상 소멸자가 파생 클래스에서 안전하게 호출되는지 확인

@@ -22,27 +22,19 @@ public:
         return left;
     }
 
-    bool isRightDetected() override {
-        right_reads++;
-        return right;
-    }
-
     bool front{false};
     bool left{false};
-    bool right{false};
 
     int front_reads{0};
     int left_reads{0};
-    int right_reads{0};
 };
 
 class MockSensorObserver : public rvc::ISensorObserver {
 public:
-    void onObstacleDetected(bool f, bool l, bool r) override {
+    void onObstacleDetected(bool f, bool l) override {
         call_count++;
         last_front = f;
         last_left = l;
-        last_right = r;
     }
 
     void onDustDetected(bool) override {
@@ -51,7 +43,6 @@ public:
     int call_count{0};
     bool last_front{false};
     bool last_left{false};
-    bool last_right{false};
 };
 
 } // namespace
@@ -81,7 +72,6 @@ TEST_F(ObstacleSensorSubjectTest, PollNotifiesWhenFrontChanges) {
     EXPECT_EQ(obs.call_count, 1);
     EXPECT_TRUE(obs.last_front);
     EXPECT_FALSE(obs.last_left);
-    EXPECT_FALSE(obs.last_right);
 }
 
 TEST_F(ObstacleSensorSubjectTest, PollNotifiesWhenLeftChanges) {
@@ -94,20 +84,6 @@ TEST_F(ObstacleSensorSubjectTest, PollNotifiesWhenLeftChanges) {
     EXPECT_EQ(obs.call_count, 1);
     EXPECT_FALSE(obs.last_front);
     EXPECT_TRUE(obs.last_left);
-    EXPECT_FALSE(obs.last_right);
-}
-
-TEST_F(ObstacleSensorSubjectTest, PollNotifiesWhenRightChanges) {
-    MockSensorObserver obs;
-    subject.attach(&obs);
-    sensor.right = true;
-
-    subject.poll();
-
-    EXPECT_EQ(obs.call_count, 1);
-    EXPECT_FALSE(obs.last_front);
-    EXPECT_FALSE(obs.last_left);
-    EXPECT_TRUE(obs.last_right);
 }
 
 TEST_F(ObstacleSensorSubjectTest, PollDoesNotNotifyIfStateUnchanged) {
@@ -126,14 +102,12 @@ TEST_F(ObstacleSensorSubjectTest, PollNotifiesOnceForMultiAxisChange) {
     subject.attach(&obs);
     sensor.front = true;
     sensor.left = true;
-    sensor.right = true;
 
     subject.poll();
 
     EXPECT_EQ(obs.call_count, 1);
     EXPECT_TRUE(obs.last_front);
     EXPECT_TRUE(obs.last_left);
-    EXPECT_TRUE(obs.last_right);
 }
 
 TEST_F(ObstacleSensorSubjectTest, PollNotifiesWhenObstacleClears) {
@@ -160,7 +134,6 @@ TEST_F(ObstacleSensorSubjectTest, OnInterruptNotifiesUnconditionallyEvenAllFalse
     EXPECT_EQ(obs.call_count, 1);
     EXPECT_FALSE(obs.last_front);
     EXPECT_FALSE(obs.last_left);
-    EXPECT_FALSE(obs.last_right);
 }
 
 TEST_F(ObstacleSensorSubjectTest, OnInterruptReadsLatestSensorValues) {
@@ -168,14 +141,12 @@ TEST_F(ObstacleSensorSubjectTest, OnInterruptReadsLatestSensorValues) {
     subject.attach(&obs);
     sensor.front = true;
     sensor.left = false;
-    sensor.right = false;
 
     subject.onInterrupt();
 
     EXPECT_EQ(obs.call_count, 1);
     EXPECT_TRUE(obs.last_front);
     EXPECT_FALSE(obs.last_left);
-    EXPECT_FALSE(obs.last_right);
 }
 
 TEST_F(ObstacleSensorSubjectTest, OnInterruptUpdatesCacheSoNextPollDoesNotRefire) {
@@ -183,12 +154,11 @@ TEST_F(ObstacleSensorSubjectTest, OnInterruptUpdatesCacheSoNextPollDoesNotRefire
     subject.attach(&obs);
     sensor.front = true;
     sensor.left = true;
-    sensor.right = true;
 
     subject.onInterrupt();
     EXPECT_EQ(obs.call_count, 1);
 
-    // Cache must now reflect (true, true, true). Poll with same values must not notify.
+    // Cache must now reflect (true, true). Poll with same values must not notify.
     subject.poll();
     EXPECT_EQ(obs.call_count, 1);
 }
@@ -253,5 +223,4 @@ TEST_F(ObstacleSensorSubjectTest, NotifyMethodEmitsCachedState) {
     EXPECT_EQ(obs.call_count, 2);
     EXPECT_TRUE(obs.last_front);
     EXPECT_TRUE(obs.last_left);
-    EXPECT_FALSE(obs.last_right);
 }

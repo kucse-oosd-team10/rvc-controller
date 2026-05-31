@@ -25,11 +25,11 @@ class TestStrategy : public IAvoidStrategy {
 public:
     Direction directionToReturn{Direction::STOP};
 
-    Direction decideDirection(bool front, bool left, bool right) override {
+    Direction decideDirection(bool front, bool left) override {
         return directionToReturn;
     }
 
-    bool needsReverse(bool front, bool left, bool right) override {
+    bool needsReverse(bool front, bool left) override {
         return false;
     }
 };
@@ -80,27 +80,28 @@ TEST_F(MovementManagerTest, ShouldNotMoveMotorIfAlreadyInSameDirection) {
 TEST_F(MovementManagerTest, AvoidanceWithoutReverseTurnLeft) {
     strategy.directionToReturn = Direction::LEFT;
 
-    manager.executeAvoidance(true, false, false);
+    manager.executeAvoidance(true, false);
     EXPECT_EQ(motor.lastDirection, Direction::LEFT);
 }
 
 TEST_F(MovementManagerTest, AvoidanceWithoutReverseTurnRight) {
     strategy.directionToReturn = Direction::RIGHT;
 
-    manager.executeAvoidance(true, true, false);
+    manager.executeAvoidance(true, true);
     EXPECT_EQ(motor.lastDirection, Direction::RIGHT);
 }
 
-TEST_F(MovementManagerTest, EscapeLoopWithDirectionChange) {
-    // 사방이 막힌 상황(true, true, true) 가정
-    strategy.directionToReturn = Direction::LEFT;
+// AC-3 Pre-condition: executeAvoidance(T,T) must call motor.move(RIGHT) via strategy
+TEST_F(MovementManagerTest, ExecuteAvoidanceTrueTrueCallsMoveRight) {
+    strategy.directionToReturn = Direction::RIGHT;
 
-    manager.executeAvoidance(true, true, true);
-    EXPECT_EQ(motor.lastDirection, Direction::LEFT);
+    manager.executeAvoidance(true, true);
+    EXPECT_EQ(motor.lastDirection, Direction::RIGHT);
+    EXPECT_GE(motor.moveCount, 1);
 }
 
 TEST_F(MovementManagerTest, testNeedsReverse) {
     strategy.directionToReturn = Direction::LEFT;
-    bool result = manager.needsReverse(true, true, true);
+    bool result = manager.needsReverse(true, true);
     EXPECT_FALSE(result);
 }

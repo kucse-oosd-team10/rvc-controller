@@ -30,4 +30,4 @@ target_link_libraries(rvc_tests
 )
 
 include(GoogleTest)
-gtest_discover_tests(rvc_tests)
+gtest_discover_tests(rvc_tests PROPERTIES TIMEOUT 5)

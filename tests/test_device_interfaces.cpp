@@ -53,13 +53,8 @@ public:
         return left;
     }
 
-    bool isRightDetected() override {
-        return right;
-    }
-
     bool front{false};
     bool left{false};
-    bool right{false};
 };
 
 class TestDustSensor : public rvc::IDustSensor {
@@ -174,37 +169,27 @@ TEST(DeviceInterfacesTest, ObstacleSensorDefaultsClear) {
     EXPECT_TRUE(s.initialize());
     EXPECT_FALSE(s.isFrontDetected());
     EXPECT_FALSE(s.isLeftDetected());
-    EXPECT_FALSE(s.isRightDetected());
 }
 
-// 전/좌/우 각 방향 플래그가 서로 독립적으로 보고되는지 확인한다.
+// 전/좌 각 방향 플래그가 서로 독립적으로 보고되는지 확인한다.
 TEST(DeviceInterfacesTest, ObstacleSensorIndependentSides) {
     TestObstacleSensor s;
     s.front = true;
     EXPECT_TRUE(s.isFrontDetected());
     EXPECT_FALSE(s.isLeftDetected());
-    EXPECT_FALSE(s.isRightDetected());
 
     s.front = false;
     s.left = true;
     EXPECT_FALSE(s.isFrontDetected());
     EXPECT_TRUE(s.isLeftDetected());
-    EXPECT_FALSE(s.isRightDetected());
-
-    s.left = false;
-    s.right = true;
-    EXPECT_FALSE(s.isFrontDetected());
-    EXPECT_FALSE(s.isLeftDetected());
-    EXPECT_TRUE(s.isRightDetected());
 }
 
-// 세 방향 플래그를 동시에 활성화한 상황에서도 모두 감지로 보고됨을 확인한다.
+// 전/좌 플래그를 동시에 활성화한 상황에서도 모두 감지로 보고됨을 확인한다.
 TEST(DeviceInterfacesTest, ObstacleSensorAllDetected) {
     TestObstacleSensor s;
-    s.front = s.left = s.right = true;
+    s.front = s.left = true;
     EXPECT_TRUE(s.isFrontDetected());
     EXPECT_TRUE(s.isLeftDetected());
-    EXPECT_TRUE(s.isRightDetected());
 }
 
 // IObstacleSensor 가상 디스패치: 베이스 포인터를 통한 방향별 질의가 구현체에 도달하는지 확인한다.
@@ -272,13 +257,11 @@ TEST(DeviceInterfacesTest, ObstacleSensorReportsAxesIndependently) {
     TestObstacleSensor s;
     EXPECT_FALSE(s.isFrontDetected());
     EXPECT_FALSE(s.isLeftDetected());
-    EXPECT_FALSE(s.isRightDetected());
 
     s.front = true;
-    s.right = true;
+    s.left = true;
     EXPECT_TRUE(s.isFrontDetected());
-    EXPECT_FALSE(s.isLeftDetected());
-    EXPECT_TRUE(s.isRightDetected());
+    EXPECT_TRUE(s.isLeftDetected());
 }
 
 // dust 플래그가 기본 false에서 true로 토글될 때 isDustDetected()가 추종하는지 확인한다.

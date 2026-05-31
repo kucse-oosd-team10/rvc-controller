@@ -59,10 +59,6 @@ public:
     bool isLeftDetected() override {
         return false;
     }
-
-    bool isRightDetected() override {
-        return false;
-    }
 };
 
 class FakeDustSensor : public rvc::IDustSensor {
@@ -78,11 +74,11 @@ public:
 
 class FakeAvoidStrategy : public rvc::IAvoidStrategy {
 public:
-    rvc::Direction decideDirection(bool /*front*/, bool /*left*/, bool /*right*/) override {
+    rvc::Direction decideDirection(bool /*front*/, bool /*left*/) override {
         return rvc::Direction::FORWARD;
     }
 
-    bool needsReverse(bool /*front*/, bool /*left*/, bool /*right*/) override {
+    bool needsReverse(bool /*front*/, bool /*left*/) override {
         return false;
     }
 };
@@ -149,7 +145,7 @@ TEST_F(ErrorStateTest, OnEnterStopsCleaning) {
 
 // handleObstacle은 no-op이어야 한다
 TEST_F(ErrorStateTest, HandleObstacleIsNoop) {
-    state.handleObstacle(controller, true, true, true);
+    state.handleObstacle(controller, true, true);
     EXPECT_TRUE(motor.moves.empty());
 }
 

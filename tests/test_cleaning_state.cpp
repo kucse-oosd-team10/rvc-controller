@@ -58,10 +58,6 @@ public:
     bool isLeftDetected() override {
         return false;
     }
-
-    bool isRightDetected() override {
-        return false;
-    }
 };
 
 class FakeDustSensor : public rvc::IDustSensor {
@@ -77,19 +73,17 @@ public:
 
 class FakeAvoidStrategy : public rvc::IAvoidStrategy {
 public:
-    rvc::Direction decideDirection(bool front, bool left, bool right) override {
+    rvc::Direction decideDirection(bool front, bool left) override {
         decideCalled = true;
         lastFront = front;
         lastLeft = left;
-        lastRight = right;
         return rvc::Direction::LEFT;
     }
 
-    bool needsReverse(bool front, bool left, bool right) override {
+    bool needsReverse(bool front, bool left) override {
         needsReverseCalled = true;
         reverseFront = front;
         reverseLeft = left;
-        reverseRight = right;
         return needsReverseValue;
     }
 
@@ -98,10 +92,8 @@ public:
     bool decideCalled{false};
     bool reverseFront{false};
     bool reverseLeft{false};
-    bool reverseRight{false};
     bool lastFront{false};
     bool lastLeft{false};
-    bool lastRight{false};
 };
 
 bool containsDirection(const std::vector<rvc::Direction>& moves, rvc::Direction target) {
@@ -184,7 +176,7 @@ TEST_F(CleaningStateTest, HandleObstacleStopsCleaning) {
     state.onEnter(controller);
     cleaner.powers.clear();
 
-    state.handleObstacle(controller, true, false, false);
+    state.handleObstacle(controller, true, false);
 
     ASSERT_FALSE(cleaner.powers.empty());
     EXPECT_EQ(cleaner.powers.front(), rvc::PowerLevel::OFF);
@@ -195,7 +187,7 @@ TEST_F(CleaningStateTest, HandleObstacleStopsMotor) {
     state.onEnter(controller);
     motor.moves.clear();
 
-    state.handleObstacle(controller, true, false, false);
+    state.handleObstacle(controller, true, false);
 
     ASSERT_FALSE(motor.moves.empty());
     EXPECT_EQ(motor.moves.front(), rvc::Direction::STOP);
@@ -208,7 +200,7 @@ TEST_F(CleaningStateTest, HandleObstacleOrdersStopBeforeStateTransition) {
     motor.moves.clear();
     cleaner.powers.clear();
 
-    state.handleObstacle(controller, true, true, true);
+    state.handleObstacle(controller, true, true);
 
     ASSERT_FALSE(cleaner.powers.empty());
     EXPECT_EQ(cleaner.powers.front(), rvc::PowerLevel::OFF);
@@ -221,27 +213,24 @@ TEST_F(CleaningStateTest, HandleObstacleTriggersStateTransition) {
     SpyCleaningState spy;
     controller.setState(&spy);
 
-    spy.handleObstacle(controller, true, false, false);
+    spy.handleObstacle(controller, true, false);
 
     EXPECT_TRUE(spy.onExitCalled);
 }
 
-// handleObstacle 의 front/left/right 값이 AvoidingState 회피 판단까지 전달되어야 한다.
+// handleObstacle 의 front/left 값이 AvoidingState 회피 판단까지 전달되어야 한다.
+// SD-03 All Blocked 알고리즘: needsReverse는 호출되지 않음 (N13). decideDirection(front,left)만
+// 호출됨.
 TEST_F(CleaningStateTest, HandleObstaclePassesObstacleValuesToAvoidanceFlow) {
     controller.setState(&state);
     motor.moves.clear();
     cleaner.powers.clear();
 
-    state.handleObstacle(controller, true, false, true);
+    state.handleObstacle(controller, true, false);
 
-    EXPECT_TRUE(strategy.needsReverseCalled);
     EXPECT_TRUE(strategy.decideCalled);
-    EXPECT_TRUE(strategy.reverseFront);
-    EXPECT_FALSE(strategy.reverseLeft);
-    EXPECT_TRUE(strategy.reverseRight);
     EXPECT_TRUE(strategy.lastFront);
     EXPECT_FALSE(strategy.lastLeft);
-    EXPECT_TRUE(strategy.lastRight);
     EXPECT_TRUE(containsDirection(motor.moves, rvc::Direction::STOP));
     EXPECT_TRUE(containsDirection(motor.moves, rvc::Direction::LEFT));
 
@@ -312,7 +301,7 @@ TEST_F(CleaningStateTest, HandlePowerOffTransitionsToOffState) {
 
     motor.moves.clear();
     cleaner.powers.clear();
-    controller.onObstacleDetected(true, true, true);
+    controller.onObstacleDetected(true, true);
 
     EXPECT_TRUE(motor.moves.empty());
     EXPECT_TRUE(cleaner.powers.empty());
@@ -336,7 +325,7 @@ TEST_F(CleaningStateTest, EndToEndScenarioHandsOffToAvoiding) {
     state.handleDust(controller, true);
     EXPECT_EQ(cleaningMgr.getPowerLevel(), rvc::PowerLevel::POWER_UP);
 
-    state.handleObstacle(controller, true, false, false);
+    state.handleObstacle(controller, true, false);
     EXPECT_TRUE(std::find(cleaner.powers.begin(), cleaner.powers.end(), rvc::PowerLevel::OFF) !=
                 cleaner.powers.end());
     EXPECT_TRUE(containsDirection(motor.moves, rvc::Direction::STOP));

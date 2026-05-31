@@ -67,14 +67,9 @@ public:
         return leftDetected;
     }
 
-    bool isRightDetected() override {
-        return rightDetected;
-    }
-
     int initCallCount{0};
     bool frontDetected{false};
     bool leftDetected{false};
-    bool rightDetected{false};
 };
 
 class FakeDustSensor : public rvc::IDustSensor {
@@ -94,11 +89,11 @@ public:
 
 class FakeAvoidStrategy : public rvc::IAvoidStrategy {
 public:
-    rvc::Direction decideDirection(bool /*front*/, bool /*left*/, bool /*right*/) override {
+    rvc::Direction decideDirection(bool /*front*/, bool /*left*/) override {
         return rvc::Direction::FORWARD;
     }
 
-    bool needsReverse(bool /*front*/, bool /*left*/, bool /*right*/) override {
+    bool needsReverse(bool /*front*/, bool /*left*/) override {
         return false;
     }
 };
@@ -115,12 +110,11 @@ public:
         contextPassed = &ctx;
     }
 
-    void handleObstacle(rvc::RVCController& ctx, bool front, bool left, bool right) override {
+    void handleObstacle(rvc::RVCController& ctx, bool front, bool left) override {
         obstacleCalled = true;
         contextPassed = &ctx;
         lastFront = front;
         lastLeft = left;
-        lastRight = right;
     }
 
     void handleDust(rvc::RVCController& ctx, bool detected) override {
@@ -142,7 +136,6 @@ public:
     rvc::RVCController* contextPassed{nullptr};
     bool lastFront{false};
     bool lastLeft{false};
-    bool lastRight{false};
     bool lastDust{false};
 };
 
@@ -204,12 +197,11 @@ TEST_F(RVCControllerTest, ObstacleDetectedDelegatesToState) {
     MockState state;
     controller.setState(&state);
 
-    controller.onObstacleDetected(true, false, true);
+    controller.onObstacleDetected(true, false);
     EXPECT_TRUE(state.obstacleCalled);
     EXPECT_EQ(state.contextPassed, &controller);
     EXPECT_TRUE(state.lastFront);
     EXPECT_FALSE(state.lastLeft);
-    EXPECT_TRUE(state.lastRight);
 }
 
 // 먼지 감지 이벤트가 현재 상태의 handleDust로 위임되는지 확인
