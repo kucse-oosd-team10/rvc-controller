@@ -58,9 +58,6 @@ public:
     bool isLeftDetected() override {
         PYBIND11_OVERRIDE_PURE(bool, IObstacleSensor, isLeftDetected, );
     }
-    bool isRightDetected() override {
-        PYBIND11_OVERRIDE_PURE(bool, IObstacleSensor, isRightDetected, );
-    }
 };
 
 class PyDustSensor : public IDustSensor {
@@ -126,8 +123,7 @@ PYBIND11_MODULE(rvc, m) {
         .def(py::init<>())
         .def("initialize", &IObstacleSensor::initialize)
         .def("isFrontDetected", &IObstacleSensor::isFrontDetected)
-        .def("isLeftDetected", &IObstacleSensor::isLeftDetected)
-        .def("isRightDetected", &IObstacleSensor::isRightDetected);
+        .def("isLeftDetected", &IObstacleSensor::isLeftDetected);
 
     py::class_<IDustSensor, PyDustSensor>(m, "IDustSensor")
         .def(py::init<>())
